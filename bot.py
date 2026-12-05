@@ -26,9 +26,9 @@ def load_config():
     return float(interval_hours)
 
 
-def get_btc_price():
+def fetch_price(symbol):
     request = Request(
-        "https://api.binance.com/api/v3/ticker/price?symbol=BTCEUR",
+        f"https://api.binance.com/api/v3/ticker/price?symbol={symbol}",
         headers={"User-Agent": "btc-price-notifier/1.0"},
     )
     try:
@@ -39,8 +39,13 @@ def get_btc_price():
     except URLError:
         raise RuntimeError("Could not reach the price API") from None
 
-    price = float(data["price"])
-    return f"{price:,.2f} €"
+    return float(data["price"])
+
+
+def get_btc_price():
+    eur = fetch_price("BTCEUR")
+    usd = fetch_price("BTCUSDT")
+    return f"{eur:,.2f} € / ${usd:,.2f}"
 
 
 def send_telegram_message(token, channel_id, message):
