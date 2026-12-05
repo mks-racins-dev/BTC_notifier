@@ -30,6 +30,14 @@ additional packages are required. Keep the process running to receive updates.
 If an update fails, the error is printed and the script retries after the
 configured interval.
 
+## Deploy to Railway
+
+1. In [Railway](https://railway.com), create a new project from the GitHub repo
+   `mks-racins-dev/BTC_notifier`.
+2. In the service's **Variables**, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHANNEL_ID`.
+3. Deploy. The `Procfile` runs `python bot.py` as a worker. Change the interval by
+   editing `interval_hours` in `config.json` and pushing to `main`.
+
 If Telegram returns HTTP 400, check that `TELEGRAM_CHANNEL_ID` is the channel's
 actual public username or numeric ID and that the bot is an administrator with
 permission to post. The error output includes Telegram's description.
