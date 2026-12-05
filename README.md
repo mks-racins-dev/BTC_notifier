@@ -28,3 +28,7 @@ The script uses the Binance public ticker API and Python's standard library; no
 additional packages are required. Keep the process running to receive updates.
 If an update fails, the error is printed and the script retries after the
 configured interval.
+
+If Telegram returns HTTP 400, check that `TELEGRAM_CHANNEL_ID` is the channel's
+actual public username or numeric ID and that the bot is an administrator with
+permission to post. The error output includes Telegram's description.

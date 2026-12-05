@@ -53,12 +53,20 @@ def send_telegram_message(token, channel_id, message):
         with urlopen(request, timeout=15) as response:
             result = json.loads(response.read().decode("utf-8"))
     except HTTPError as error:
-        raise RuntimeError(f"Telegram API returned HTTP {error.code}") from None
+        try:
+            description = json.loads(error.read().decode("utf-8")).get("description")
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            description = None
+        detail = f": {description}" if description else ""
+        raise RuntimeError(
+            f"Telegram API returned HTTP {error.code}{detail}"
+        ) from None
     except URLError:
         raise RuntimeError("Could not reach the Telegram API") from None
 
     if not result.get("ok"):
-        raise RuntimeError("Telegram did not accept the message")
+        description = result.get("description", "Telegram did not accept the message")
+        raise RuntimeError(f"Telegram API error: {description}")
 
 
 def main():
