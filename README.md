@@ -7,16 +7,18 @@ in `config.json`.
 ## Setup
 
 1. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and get its token.
-2. Send the bot a message, then get your chat ID using a Telegram bot such as `@userinfobot`.
-3. In PowerShell, set the credentials for the current terminal:
+2. Add the bot to your Telegram channel as an administrator and allow it to post messages.
+3. Use the channel's public username (for example, `@my_btc_channel`) or its numeric ID
+   (usually starting with `-100`) as the channel ID.
+4. In PowerShell, set the credentials for the current terminal:
 
    ```powershell
    $env:TELEGRAM_BOT_TOKEN = "your-bot-token"
-   $env:TELEGRAM_CHAT_ID = "your-chat-id"
+   $env:TELEGRAM_CHANNEL_ID = "@your_channel"
    ```
 
-4. Set `interval_hours` in `config.json` to a positive number.
-5. Start the notifier:
+5. Set `interval_hours` in `config.json` to a positive number.
+6. Start the notifier:
 
    ```powershell
    py bot.py

@@ -42,10 +42,10 @@ def get_btc_price():
     return f"${price:,.2f}"
 
 
-def send_telegram_message(token, chat_id, message):
+def send_telegram_message(token, channel_id, message):
     request = Request(
         f"https://api.telegram.org/bot{token}/sendMessage",
-        data=json.dumps({"chat_id": chat_id, "text": message}).encode("utf-8"),
+        data=json.dumps({"chat_id": channel_id, "text": message}).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
@@ -63,10 +63,10 @@ def send_telegram_message(token, chat_id, message):
 
 def main():
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
-    if not token or not chat_id:
+    channel_id = os.environ.get("TELEGRAM_CHANNEL_ID")
+    if not token or not channel_id:
         raise RuntimeError(
-            "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID environment variables"
+            "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID environment variables"
         )
 
     print("BTC price notifier started. Sending the first update now.", flush=True)
@@ -74,7 +74,7 @@ def main():
         interval_hours = load_config()
         try:
             price = get_btc_price()
-            send_telegram_message(token, chat_id, f"Bitcoin (BTC): {price} USD")
+            send_telegram_message(token, channel_id, f"Bitcoin (BTC): {price} USD")
             print(f"Sent BTC price: {price} USD", flush=True)
         except (OSError, ValueError, KeyError, RuntimeError) as error:
             print(f"Update failed: {error}", file=sys.stderr, flush=True)
