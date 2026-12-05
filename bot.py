@@ -2,6 +2,7 @@ import json
 import os
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -27,7 +28,7 @@ def load_config():
 
 def get_btc_price():
     request = Request(
-        "https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT",
+        "https://api.binance.com/api/v3/ticker/price?symbol=BTCEUR",
         headers={"User-Agent": "btc-price-notifier/1.0"},
     )
     try:
@@ -39,7 +40,7 @@ def get_btc_price():
         raise RuntimeError("Could not reach the price API") from None
 
     price = float(data["price"])
-    return f"${price:,.2f}"
+    return f"{price:,.2f} €"
 
 
 def send_telegram_message(token, channel_id, message):
@@ -82,8 +83,9 @@ def main():
         interval_hours = load_config()
         try:
             price = get_btc_price()
-            send_telegram_message(token, channel_id, f"Bitcoin (BTC): {price} USD")
-            print(f"Sent BTC price: {price} USD", flush=True)
+            message = f"BTC : {datetime.now():%Y-%m-%d %H:%M} : {price}"
+            send_telegram_message(token, channel_id, message)
+            print(f"Sent: {message}", flush=True)
         except (OSError, ValueError, KeyError, RuntimeError) as error:
             print(f"Update failed: {error}", file=sys.stderr, flush=True)
 

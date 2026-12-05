@@ -1,6 +1,7 @@
 # BTC price notifier
 
-A small Python script that sends the current BTC price in USD to Telegram.
+A small Python script that sends the current BTC price in EUR to Telegram,
+in the format `BTC : 2026-12-05 14:26 : 42,123.45 €`.
 The first update is sent immediately; later updates follow `interval_hours`
 in `config.json`.
 
