@@ -1,0 +1,86 @@
+import json
+import os
+import sys
+import time
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+
+CONFIG_PATH = Path(__file__).with_name("config.json")
+
+
+def load_config():
+    with CONFIG_PATH.open(encoding="utf-8") as config_file:
+        config = json.load(config_file)
+
+    interval_hours = config.get("interval_hours")
+    if (
+        isinstance(interval_hours, bool)
+        or not isinstance(interval_hours, (int, float))
+        or interval_hours <= 0
+    ):
+        raise ValueError("config.json must contain a positive interval_hours value")
+
+    return float(interval_hours)
+
+
+def get_btc_price():
+    request = Request(
+        "https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT",
+        headers={"User-Agent": "btc-price-notifier/1.0"},
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except HTTPError as error:
+        raise RuntimeError(f"Price API returned HTTP {error.code}") from None
+    except URLError:
+        raise RuntimeError("Could not reach the price API") from None
+
+    price = float(data["price"])
+    return f"${price:,.2f}"
+
+
+def send_telegram_message(token, chat_id, message):
+    request = Request(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        data=json.dumps({"chat_id": chat_id, "text": message}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except HTTPError as error:
+        raise RuntimeError(f"Telegram API returned HTTP {error.code}") from None
+    except URLError:
+        raise RuntimeError("Could not reach the Telegram API") from None
+
+    if not result.get("ok"):
+        raise RuntimeError("Telegram did not accept the message")
+
+
+def main():
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat_id:
+        raise RuntimeError(
+            "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID environment variables"
+        )
+
+    print("BTC price notifier started. Sending the first update now.", flush=True)
+    while True:
+        interval_hours = load_config()
+        try:
+            price = get_btc_price()
+            send_telegram_message(token, chat_id, f"Bitcoin (BTC): {price} USD")
+            print(f"Sent BTC price: {price} USD", flush=True)
+        except (OSError, ValueError, KeyError, RuntimeError) as error:
+            print(f"Update failed: {error}", file=sys.stderr, flush=True)
+
+        time.sleep(interval_hours * 60 * 60)
+
+
+if __name__ == "__main__":
+    main()
